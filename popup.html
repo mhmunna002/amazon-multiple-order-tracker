@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Multiple Order Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo">A</div>
+    <div class="header-text">
+      <h1>Amazon Order Tracker</h1>
+      <p>Mehedi Hasan Munna</p>
+    </div>
+    <button id="settingsToggle" class="icon-btn" type="button" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settingsCard">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- Order IDs -->
+    <section class="card">
+      <div class="card-title">
+        <h2>Order IDs</h2>
+        <span class="hint">One per line</span>
+      </div>
+      <textarea id="orderIds" rows="8" spellcheck="false"
+        placeholder="111-0000001-0000001&#10;111-0000002-0000002&#10;Order # 111-0000003-0000003"></textarea>
+
+      <div class="counters">
+        <div class="counter"><span class="counter-num" id="countTotal">0</span><span class="counter-label">Total</span></div>
+        <div class="counter valid"><span class="counter-num" id="countValid">0</span><span class="counter-label">Valid</span></div>
+        <div class="counter invalid"><span class="counter-num" id="countInvalid">0</span><span class="counter-label">Invalid</span></div>
+        <div class="counter dup"><span class="counter-num" id="countDup">0</span><span class="counter-label">Duplicates</span></div>
+      </div>
+
+      <div id="invalidList" class="invalid-list hidden">
+        <div class="invalid-list-title">Invalid IDs — these will not open:</div>
+        <ul id="invalidItems"></ul>
+      </div>
+
+      <div class="btn-row">
+        <button id="openAll" class="btn btn-primary" type="button">Open All Orders</button>
+        <button id="copyUrls" class="btn btn-ghost" type="button" title="Copy all tracking URLs">Copy URLs</button>
+        <button id="clearIds" class="btn btn-ghost" type="button">Clear</button>
+      </div>
+      <div id="progressWrap" class="progress-wrap hidden">
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressText" class="progress-text"></div>
+      </div>
+      <p id="errorLine" class="error-line hidden"></p>
+    </section>
+
+    <!-- Settings (opens with the gear icon in the header) -->
+    <section id="settingsCard" class="card hidden">
+      <div class="card-title">
+        <h2>Settings</h2>
+      </div>
+
+      <label class="field-label" for="trackingUrl">Main tracking URL</label>
+      <input type="url" id="trackingUrl" spellcheck="false"
+        placeholder="https://www.amazon.com/progress-tracker/package?...">
+
+      <label class="field-label" for="orderIdValue">orderId value in the URL</label>
+      <input type="text" id="orderIdValue" spellcheck="false" inputmode="numeric"
+        placeholder="111-0000004-0000004">
+      <p class="field-note">Change the orderId here and the URL above updates. Other parameters stay the same.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="openMode">Open tabs</label>
+        <select id="openMode">
+          <option value="background">In the background</option>
+          <option value="foreground">In the foreground</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="delayMs">Delay between tabs (ms)</label>
+          <input type="number" id="delayMs" min="0" max="5000" step="50" value="150">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="maxTabs">Max tabs per batch</label>
+          <input type="number" id="maxTabs" min="1" max="500" step="1" value="100">
+        </div>
+      </div>
+
+      <label class="check-row"><input type="checkbox" id="groupTabs" checked> Group opened tabs into one group</label>
+
+      <div class="btn-row">
+        <button id="saveSettings" class="btn btn-secondary" type="button">Save Settings</button>
+        <button id="resetSettings" class="btn btn-ghost" type="button">Reset to Default</button>
+      </div>
+      <p id="settingsSaved" class="saved-note hidden">Settings saved.</p>
+    </section>
+  </main>
+
+  <script src="utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
